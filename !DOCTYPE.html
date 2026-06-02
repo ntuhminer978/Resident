@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>慈愛醫院 HIS｜崩潰實戰指引</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* 基礎色彩與排版齒輪 */
+  :root {
+    --bg-canvas: #f4f7fa; --bg-surface: #ffffff; --bg-subtle: #eef2f7; --bg-elevated: #f6f9fc;
+    --border-subtle: #e1e7ee; --text-primary: #0f1a24; --text-secondary: #4a5868; --text-muted: #8390a0;
+    --ntuh-blue: #1e5b8e; --ntuh-blue-soft: #2c7ab8; --brand-bg: #e8f1f9;
+    --accent-teal: #0f8a5f; --accent-amber: #c98a13; --accent-coral: #d84860;
+    --risk-low-bg: #e6f4ee; --risk-high: #d84860; --risk-high-bg: #fce8eb;
+    --shadow-xs: 0 1px 2px rgba(15, 31, 26, 0.04);
+    --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px;
+    --sidebar-w: 256px; --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: var(--bg-canvas); color: var(--text-primary); font-family: 'Noto Sans TC', sans-serif; line-height: 1.6; min-height: 100vh; }
+  .app { display: grid; grid-template-columns: var(--sidebar-w) 1fr; min-height: 100vh; }
+  
+  /* 側邊欄機甲外殼 */
+  .sidebar { background: var(--bg-surface); border-right: 1px solid var(--border-subtle); padding: 20px 14px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 4px 6px 18px; border-bottom: 1px solid var(--border-subtle); margin-bottom: 18px; }
+  .brand-logo { width: 40px; height: 40px; background: linear-gradient(135deg, var(--ntuh-blue) 0%, var(--ntuh-blue-soft) 100%); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px; color: #fff; }
+  .brand-text .brand-name { font-size: 17px; font-weight: 600; }
+  .brand-text .brand-sub { font-size: 10px; color: var(--text-muted); letter-spacing: 1.4px; }
+  
+  .nav-label { font-size: 10px; font-weight: 600; color: var(--text-muted); letter-spacing: 1.4px; padding: 0 12px; margin-bottom: 6px; }
+  .nav-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius-md); cursor: pointer; color: var(--text-secondary); font-size: 14px; margin-bottom: 2px; transition: all 0.2s; }
+  .nav-item:hover { background: var(--bg-subtle); }
+  .nav-item.active { background: var(--brand-bg); color: var(--ntuh-blue); font-weight: 600; border-left: 4px solid var(--ntuh-blue); }
+  
+  .sidebar-footer { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border-subtle); }
+  .user-card { display: flex; align-items: center; gap: 10px; padding: 8px; background: var(--bg-subtle); border-radius: var(--radius-md); }
+  .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: #b08e3e; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; font-weight: 600; }
+  .user-info .user-name { font-size: 13px; font-weight: 600; }
+  .user-info .user-role { font-size: 11px; color: var(--text-muted); }
+
+  /* 主畫面與頂部儀表板 */
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 16px 28px; border-bottom: 1px solid var(--border-subtle); background: rgba(255, 255, 255, 0.9); position: sticky; top: 0; z-index: 10; }
+  .breadcrumb { font-size: 12px; color: var(--text-muted); }
+  .breadcrumb span { color: var(--ntuh-blue); font-weight: 500; }
+  .page-title { font-size: 22px; font-weight: 600; margin-top: 2px; }
+  .content { padding: 24px 28px 40px; }
+  
+  /* 互動艙室控制 (重要零件！) */
+  .view-section { display: none; animation: fadeIn 0.3s ease; }
+  .view-section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* 假裝是病患資訊的 Banner */
+  .patient-banner { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 20px 24px; margin-bottom: 16px; display: grid; grid-template-columns: auto 1fr auto; gap: 20px; align-items: center; border-left: 4px solid var(--ntuh-blue); box-shadow: var(--shadow-xs); }
+  .patient-avatar { width: 60px; height: 60px; border-radius: var(--radius-lg); background: linear-gradient(135deg, var(--ntuh-blue) 0%, var(--ntuh-blue-soft) 100%); display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fff; font-weight: bold;}
+  .patient-name { font-size: 22px; font-weight: 600; display: flex; align-items: baseline; gap: 10px; }
+  .patient-name .demographic { font-size: 13px; color: var(--text-muted); font-weight: 400; }
+  .patient-meta { display: flex; gap: 14px; font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+  
+  .risk-display { background: var(--risk-high-bg); border: 1px solid rgba(216, 72, 96, 0.2); border-radius: var(--radius-md); padding: 10px 16px; display: flex; align-items: center; gap: 14px; }
+  .risk-info .risk-label { font-size: 10px; color: var(--accent-coral); font-weight: 600; }
+  .risk-info .risk-value { font-size: 17px; font-weight: 700; color: var(--risk-high); }
+
+  /* 卡片與內文排版 */
+  .section-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 20px; box-shadow: var(--shadow-xs); }
+  .section-card-head { display: flex; align-items: center; gap: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle); margin-bottom: 16px; }
+  .section-num { width: 36px; height: 36px; border-radius: var(--radius-md); background: var(--brand-bg); color: var(--ntuh-blue); font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .section-titlewrap .section-zh { font-size: 18px; font-weight: 600; }
+  .section-titlewrap .section-en { font-size: 11px; color: var(--text-muted); }
+  
+  .novel-content { font-size: 16px; line-height: 2; color: #2c3e50; }
+  .novel-content p { margin-bottom: 16px; text-indent: 2em; }
+  
+  /* 對話框樣式 (模仿 AI 總結) */
+  .ai-card { background: linear-gradient(135deg, #ffffff 0%, #f5faff 100%); border: 1px solid rgba(30, 91, 142, 0.18); border-left: 4px solid var(--accent-teal); }
+  .ai-content { font-size: 14px; line-height: 1.65; padding: 10px 0; }
+  .highlight { background: var(--risk-low-bg); padding: 10px 14px; border-radius: var(--radius-sm); margin: 12px 0; color: #0f8a5f; font-weight: 600; }
+  
+  /* 人物檔案表格 */
+  .pmh-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .pmh-table th, .pmh-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border-subtle); vertical-align: top; }
+  .pmh-table th { background: var(--bg-elevated); font-weight: 600; color: var(--text-secondary); }
+  .system-cell { font-weight: 600; color: var(--ntuh-blue); white-space: nowrap; width: 180px; }
+</style>
+</head>
+<body>
+<div class="app">
+  
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">慈</div>
+      <div class="brand-text">
+        <div class="brand-name">慈愛醫院 HIS</div>
+        <div class="brand-sub">崩潰實戰指引 專用機</div>
+      </div>
+    </div>
+    
+    <div class="nav-label">閱讀模組 (READ)</div>
+    <div class="nav-item active sidebar-btn" data-target="view-chapter1"><span>📖 第一卷：Admission Note</span></div>
+    
+    <div style="margin-top: 20px;"></div>
+    <div class="nav-label">輔助資訊 (INFO)</div>
+    <div class="nav-item sidebar-btn" data-target="view-characters"><span>📋 醫療團隊精神評估</span></div>
+    <div class="nav-item sidebar-btn" data-target="view-llm"><span>🤖 系統損害控管助理</span></div>
+    
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar">帆</div>
+        <div class="user-info">
+          <div class="user-name">陳屏帆 醫師</div>
+          <div class="user-role">內科部 · R3 住院醫師</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="breadcrumb" id="top-breadcrumb">STORY &middot; <span>進行中章節</span></div>
+        <div class="page-title" id="top-title">《內科住院醫師：崩潰實戰指引》</div>
+      </div>
+    </div>
+
+    <div class="content">
+      
+      <div id="view-chapter1" class="view-section active">
+        <div class="patient-banner">
+          <div class="patient-avatar">Vol.1</div>
+          <div>
+            <div class="patient-name">
+              Admission Note <span class="demographic">關於那群不該被錄取的醫療人員</span>
+            </div>
+            <div class="patient-meta">
+              <span><strong>作者：</strong> 就幾</span> |
+              <span><strong>主治觀點：</strong> 陳屏帆視角</span> |
+              <span style="color: var(--accent-coral); font-weight: bold;">緊急程度：極高 (想睡覺)</span>
+            </div>
+          </div>
+          <div class="risk-display">
+            <div class="risk-info">
+              <div class="risk-label">主角崩潰指數 (Fatigue)</div>
+              <div class="risk-value">99% CRITICAL</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card ai-card">
+          <div style="font-weight: 600; color: var(--ntuh-blue); display: flex; align-items: center; gap: 8px;">
+            🤖 HIS 系統交班摘要
+          </div>
+          <div class="ai-content">
+            <p><strong>現病史：</strong>身為內科第三年住院醫師（R3）的陳屏帆，人生最大志願就是成為一個準時下班的平凡社畜、睡滿六小時。然而在八月新進人員報到的這一天，科部居然來了最危險的四個「瑕疵醫師」。</p>
+            <div class="highlight">
+              ⚠ 系統警告：檢測到高濃度神經病特質（生活白癡、自戀狂、中二病、抖M），建議陳屏帆醫師立即啟動損害控管模式！
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-card-head">
+            <div class="section-num">1</div>
+            <div class="section-titlewrap">
+              <div class="section-zh">第一章：日常崩潰的開端</div>
+              <div class="section-en">Chief Complaint & History of Present Illness</div>
+            </div>
+          </div>
+          <div class="novel-content">
+            <p>「救人是本分，活下去是本事！但我只想要睡滿六小時啊！」</p>
+            <p>臺北市立聯合醫院慈愛院區，俗稱「瓷礙魔窟」。身為內科第三年住院醫師（R3）的陳屏帆，正拖著疲憊的步伐走向護理站。昨晚 VIP 病房的王老先生又鬧了一整夜，把內科部搞得烏煙瘴氣，讓所有醫護人員陷入防衛性醫療恐慌。</p>
+            <p>三天後，週日下午的慈愛醫院 10 樓內科病房。那位曾經讓大家崩潰的王老先生，在轉出加護病房後，由他的兒子辦理了 AAD（自動出院）。據說他們離開的那天，王先生全程低著頭，連一口氣都不敢喘一聲，甚至在經過護理站時，還深深地向當天被他推倒的楊紫潔鞠了個躬道歉。</p>
+            <p>「哼！算他識相！不然吾的『漆黑穿刺之針』絕對會在他下次抽血時，讓他體驗一下什麼叫做尋找靜脈的地獄！」楊紫潔坐在護理站的椅子上，得意洋洋地揮舞著一根 20G 的留置針。雖然嘴上說得狠，但臉上的笑容卻是這兩個禮拜以來最燦爛的。</p>
+            <p>我看著這個輩分其實才等同於內科組 PGY2 的 R2，也覺得心疼她小小年紀就遇到醫療糾紛。「諾！接好！」我把休息室拿到的點心丟給在護理站中間的紫潔。「我們在捐血車上說好的吧？這個餅乾特別好吃，我記得妳喜歡甜食。」</p>
+            <p>上一秒還在講著自己豐功偉業的紫潔，看到飛過來的高濃度糖分，戴著黃色瞳孔放大片的右眼睜得像琉璃珠一樣大...</p>
+            <p style="color: var(--text-muted); text-align: center; font-size: 14px; margin-top: 40px;">—— 系統紀錄：章節未完待續 ——</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-characters" class="view-section">
+        <div class="section-card">
+          <div class="section-card-head">
+            <div class="section-num" style="background: var(--accent-teal); color: white;">👥</div>
+            <div class="section-titlewrap">
+              <div class="section-zh">醫療團隊精神評估表</div>
+              <div class="section-en">Psychiatric Evaluation of Medical Team</div>
+            </div>
+          </div>
+          <table class="pmh-table">
+            <thead><tr><th>代號 / 職級</th><th>特徵描述 (Symptoms)</th><th>損害控管建議</th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="system-cell">陳屏帆 (內科 R3)<br><span style="font-size: 12px; color: var(--text-muted);">男性 28歲</span></td>
+                <td>全院唯一的「正常人」。重度社畜，只求睡滿六小時。隱性貧乳蘿莉控阿宅。</td>
+                <td style="color: var(--accent-teal);">提供床鋪與睡眠時間即可穩定生命徵象。</td>
+              </tr>
+              <tr>
+                <td class="system-cell">殷采熠 (感染科 VS)<br><span style="font-size: 12px; color: var(--text-muted);">女性 30歲</span></td>
+                <td>哈佛醫學博士，神之眼。生活白痴，會把超音波探頭當垃圾丟，極度傲嬌。</td>
+                <td style="color: var(--accent-amber);">需配備專屬導盲犬（陳屏帆）防止自爆。</td>
+              </tr>
+              <tr>
+                <td class="system-cell">楊紫潔 (內科 R2)<br><span style="font-size: 12px; color: var(--text-muted);">女性</span></td>
+                <td>中二處置狂，右眼戴黃色瞳孔放大片，自稱持有「漆黑穿刺之針(20G)」。</td>
+                <td style="color: var(--accent-amber);">定時餵食高濃度糖分甜食，可安撫發作。</td>
+              </tr>
+              <tr>
+                <td class="system-cell">林書儀 (未知)<br><span style="font-size: 12px; color: var(--text-muted);">女性 (辣妹音)</span></td>
+                <td>法律世家出身的「法理死神」。文書處理狂，抖 M 痴女屬性。</td>
+                <td style="color: var(--accent-coral);">切換模式時氣場如日車寬見，請勿與之辯論法理。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="view-llm" class="view-section">
+        <div class="section-card ai-card">
+          <div style="font-weight: 600; color: var(--ntuh-blue); display: flex; align-items: center; gap: 8px;">
+            🤖 損害控管系統已上線
+          </div>
+          <div class="ai-content">
+            <p>陳醫師您好，檢測到您目前的心跳過速，疲勞指數已達 99%。</p>
+            <p>請問需要幫您自動回覆殷醫師的訊息，還是幫您訂購一打高濃度糖分甜食去安撫楊醫師？</p>
+            <p style="color: var(--text-muted); font-size: 12px; margin-top: 20px;">（特蕾西小聲說：就幾，這個對話功能如果未來你想做真的，我可以幫你接 Python 後端喔！）</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+  // 抓取所有側邊欄按鈕
+  const sidebarButtons = document.querySelectorAll('.sidebar-btn');
+  // 抓取所有的內容艙室
+  const viewSections = document.querySelectorAll('.view-section');
+  
+  // 麵包屑跟標題的連動控制（增加細節真實感）
+  const breadcrumb = document.getElementById('top-breadcrumb');
+  const topTitle = document.getElementById('top-title');
+
+  sidebarButtons.forEach(button => {
+    button.addEventListener('click', function() {
+      // 1. 把所有按鈕的「發亮(active)」狀態關掉
+      sidebarButtons.forEach(btn => btn.classList.remove('active'));
+      // 2. 點擊的按鈕亮起來
+      this.classList.add('active');
+
+      // 3. 把所有的艙室隱藏起來
+      viewSections.forEach(section => section.classList.remove('active'));
+      
+      // 4. 讀取這個按鈕對應的晶片目標 (data-target)
+      const targetId = this.getAttribute('data-target');
+      // 5. 把目標艙室顯示出來
+      document.getElementById(targetId).classList.add('active');
+
+      // 6. 順便換一下頂部的標題，看起來更像一套系統！
+      if(targetId === 'view-chapter1') {
+        breadcrumb.innerHTML = 'STORY &middot; <span>進行中章節</span>';
+        topTitle.innerText = '《內科住院醫師：崩潰實戰指引》';
+      } else if (targetId === 'view-characters') {
+        breadcrumb.innerHTML = 'DATABASE &middot; <span>機密檔案</span>';
+        topTitle.innerText = '醫療團隊精神評估系統';
+      } else if (targetId === 'view-llm') {
+        breadcrumb.innerHTML = 'ASSISTANT &middot; <span>系統警告</span>';
+        topTitle.innerText = '損害控管 AI 助理';
+      }
+    });
+  });
+</script>
+</body>
+</html>
