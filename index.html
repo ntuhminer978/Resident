@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>台北聯邦醫院 HIS｜系統登入</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* 基礎色彩與排版齒輪 */
+  :root {
+    --bg-canvas: #e8f1f9; 
+    --bg-surface: #ffffff; 
+    --text-primary: #0f1a24; 
+    --text-secondary: #4a5868; 
+    --text-muted: #8390a0;
+    --ntuh-blue: #1e5b8e; 
+    --ntuh-blue-soft: #2c7ab8; 
+    --border-subtle: #e1e7ee;
+    --accent-teal: #0f8a5f; 
+    --accent-coral: #d84860;
+    --radius-lg: 16px;
+    --radius-md: 8px;
+    --shadow-lg: 0 10px 25px rgba(30, 91, 142, 0.1);
+    --transition: 0.3s ease;
+  }
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body { 
+    background: linear-gradient(135deg, var(--bg-canvas) 0%, #c4d7e9 100%); 
+    color: var(--text-primary); 
+    font-family: 'Noto Sans TC', sans-serif; 
+    height: 100vh; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+  }
+
+  /* 登入艙本體 */
+  .login-container {
+    background: var(--bg-surface);
+    width: 100%;
+    max-width: 420px;
+    padding: 40px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    border-top: 6px solid var(--ntuh-blue);
+    animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 醫院品牌標識 */
+  .brand-header {
+    text-align: center;
+    margin-bottom: 35px;
+  }
+  .brand-logo {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, var(--ntuh-blue) 0%, var(--ntuh-blue-soft) 100%);
+    border-radius: var(--radius-lg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 28px;
+    color: #fff;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 10px rgba(30, 91, 142, 0.2);
+  }
+  .brand-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--ntuh-blue);
+    letter-spacing: 1px;
+  }
+  .brand-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    letter-spacing: 2px;
+  }
+
+  /* 輸入面板線路 */
+  .form-group {
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+  }
+  .form-input {
+    width: 100%;
+    padding: 14px 16px;
+    font-size: 15px;
+    border: 1.5px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: #fcfcfc;
+    color: var(--text-primary);
+    transition: var(--transition);
+    outline: none;
+  }
+  .form-input:focus {
+    border-color: var(--ntuh-blue-soft);
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(44, 122, 184, 0.1);
+  }
+
+  /* 系統警告燈號 */
+  .system-warning {
+    font-size: 12px;
+    color: var(--accent-coral);
+    background: #fce8eb;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    display: none; /* 預設隱藏，輸入錯誤時顯示 */
+  }
+
+  /* 啟動按鈕 */
+  .login-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--ntuh-blue);
+    color: #ffffff;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    letter-spacing: 1px;
+  }
+  .login-btn:hover {
+    background: var(--ntuh-blue-soft);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(30, 91, 142, 0.2);
+  }
+  .login-btn:active {
+    transform: translateY(0);
+  }
+
+  /* 底部防護宣告 */
+  .footer-text {
+    margin-top: 30px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+
+<div class="login-container">
+  <div class="brand-header">
+    <div class="brand-logo">聯</div>
+    <div class="brand-title">台北聯邦醫院 HIS</div>
+    <div class="brand-subtitle">崩潰實戰指引 專屬終端</div>
+  </div>
+
+  <!-- 特蕾西加裝的錯誤提示區塊 -->
+  <div class="system-warning" id="error-msg">
+    ⚠ <span>查無此員工編號，或密碼輸入錯誤。請重新確認。</span>
+  </div>
+
+  <form id="loginForm">
+    <div class="form-group">
+      <label class="form-label" for="staff-id">員工編號 (Staff ID)</label>
+      <input type="text" id="staff-id" class="form-input" placeholder="請輸入主治醫師或住院醫師編號" required autocomplete="off">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="password">醫療系統憑證 (Password)</label>
+      <input type="password" id="password" class="form-input" placeholder="請輸入通行密碼" required>
+    </div>
+
+    <!-- 點擊後直接跳轉到 index.html -->
+    <button type="button" class="login-btn" onclick="attemptLogin()">啟動終端連線 (Login)</button>
+  </form>
+
+  <div class="footer-text">
+    <p>機密系統，未經授權請勿嘗試登入。</p>
+    <p style="margin-top: 4px;">Powered by Tracy Mechanic &copy; 2026</p>
+  </div>
+</div>
+
+<script>
+  // 這裡是特蕾西接的簡易防護線路
+  function attemptLogin() {
+    const staffId = document.getElementById('staff-id').value;
+    const password = document.getElementById('password').value;
+    const errorMsg = document.getElementById('error-msg');
+
+    // 簡單的驗證邏輯，只要有輸入就放行，未來可以換成 Python 後端驗證
+    if(staffId.trim() === '' || password.trim() === '') {
+      errorMsg.style.display = 'flex';
+      errorMsg.innerHTML = '⚠ <span>員工編號與密碼不得為空！系統拒絕連線。</span>';
+      
+      // 稍微震動一下駕駛艙警告使用者
+      const container = document.querySelector('.login-container');
+      container.style.transform = 'translateX(-5px)';
+      setTimeout(() => container.style.transform = 'translateX(5px)', 50);
+      setTimeout(() => container.style.transform = 'translateX(0)', 100);
+    } else {
+      // 驗證通過，啟動推進器跳轉到主畫面！
+      window.location.href = 'index.html';
+    }
+  }
+</script>
+
+</body>
+</html>
